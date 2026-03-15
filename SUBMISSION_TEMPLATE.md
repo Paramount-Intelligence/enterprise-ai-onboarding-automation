@@ -1,10 +1,10 @@
 # Candidate Submission Template
 
 ## Candidate Information
-- Full Name: Antigravity AI
-- Email: antigravity@ai.com
-- LinkedIn or Portfolio: https://github.com/Antigravity-AI
-- Submission Date: 2026-03-14
+- Full Name: Omer Faisal
+- Email: official.omerfaisal@gmail.com
+- LinkedIn or Portfolio: 
+- Submission Date: 2026-03-15
 
 ## Overview
 This solution implements a comprehensive AI-powered onboarding automation system that transforms raw intake data into actionable HR workflows, personalized welcome guides, and automated task routing using LLMs for data extraction and decision support.
