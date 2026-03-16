@@ -1,0 +1,307 @@
+{
+  "name": "Employee Onboarding Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "onboarding-intake",
+        "options": {}
+      },
+      "id": "7af776c8-526a-4180-a1da-a27e8594e9f0",
+      "name": "Onboarding Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        452
+      ],
+      "webhookId": "5ed23c56-e7f8-4176-91d7-7049ba277ee0"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body.employee_name }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              },
+              "rightValue": "",
+              "id": "6e17c56c-ea35-4f3c-9f5e-bf9ac25c6176"
+            },
+            {
+              "leftValue": "={{ $json.body.raw_text_input }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              },
+              "rightValue": "",
+              "id": "d46ff41a-9717-4a9a-8c5a-8904d2a73b12"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "id": "2445d5b1-d6bc-43c6-a594-bd89beb61694",
+      "name": "Validate Payload",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        464,
+        452
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an onboarding data parser. Extract structured information from the following raw text and return a JSON object with these exact keys:\n- extracted_name: The employee's full name\n- department: The department they are joining\n- it_requirements: List of IT systems/tools they need access to\n- personal_email: Their email address\n- generated_welcome_email: A professional welcome email for the new hire\n\nRaw Input:\n{{ $json.body.raw_text_input }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant that extracts structured data from unstructured text. Always return valid JSON."
+        }
+      },
+      "id": "576068a2-ce04-4a58-be5f-e3d40bd394ae",
+      "name": "Parse Onboarding Data",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        688,
+        148
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "2ec3211f-06f5-424c-a42d-7f3a8c36161e",
+      "name": "OpenAI GPT-4",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        760,
+        372
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "b5200317-793c-4ff6-b043-41650f80c4b8",
+      "name": "Add to Employee Database",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        252
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "O5vcFIbU4ByA611M",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ JSON.parse($(\"Parse Onboarding Data\").item.json.output).personal_email }}",
+        "subject": "=Welcome to {{ JSON.parse($(\"Parse Onboarding Data\").item.json.output).department }}!",
+        "emailType": "text",
+        "message": "={{ JSON.parse($(\"Parse Onboarding Data\").item.json.output).generated_welcome_email }}",
+        "options": {}
+      },
+      "id": "3fd22a4a-f8f6-41e2-a855-317eb9dadde4",
+      "name": "Send Welcome Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        112
+      ],
+      "webhookId": "858fb068-c490-4afc-8eea-55b97b826080",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QmOvMtCDx2ZS68RZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "Onboarding webhook triggered with missing critical payload. Manual review required.",
+        "otherOptions": {}
+      },
+      "id": "7ea0f9fa-ac72-4914-ae21-47012c25f85f",
+      "name": "Alert HR - Missing Data",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        752,
+        548
+      ],
+      "webhookId": "b8583dde-f82b-42a4-92b1-d2b7ad06e8ea"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "=New Hire: {{ JSON.parse($(\"Parse Onboarding Data\").item.json.output).extracted_name }}. Required Access: {{ JSON.parse($(\"Parse Onboarding Data\").item.json.output).it_requirements }}.",
+        "otherOptions": {}
+      },
+      "id": "8a78303f-f3d0-425d-8c6e-7979d11b5400",
+      "name": "Notify IT Provisioning",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1264,
+        304
+      ],
+      "webhookId": "7d1cc6df-c18e-4fff-b6b5-88243c0c8458"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "=New employee onboarded:\nName: {{ JSON.parse($(\"Parse Onboarding Data\").item.json.output).extracted_name }}\nDepartment: {{ JSON.parse($(\"Parse Onboarding Data\").item.json.output).department }}\nEmail: {{ JSON.parse($(\"Parse Onboarding Data\").item.json.output).personal_email }}\nIT Requirements: {{ JSON.parse($(\"Parse Onboarding Data\").item.json.output).it_requirements }}",
+        "otherOptions": {}
+      },
+      "id": "1cdddd57-1762-4c70-b0b9-85d110cf2ab2",
+      "name": "Notify Hiring Manager",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1264,
+        496
+      ],
+      "webhookId": "7952d6e0-1bf6-4868-adf9-9873cf1d271a"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Onboarding Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Payload": {
+      "main": [
+        [
+          {
+            "node": "Parse Onboarding Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alert HR - Missing Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Onboarding Data": {
+      "main": [
+        [
+          {
+            "node": "Add to Employee Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT-4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Parse Onboarding Data",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to Employee Database": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify IT Provisioning",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify Hiring Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "fd3a9df3-83c0-43aa-bddd-2ba2b36d6178",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "52982bb1d5c17daeeb7a8d112fd074a72450694dc89a47c5305278a0ace31d1a"
+  },
+  "id": "AndTJ6l1onpkQ18i",
+  "tags": []
+}

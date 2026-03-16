@@ -1,19 +1,12 @@
 ```mermaid
 flowchart TD
-    A[New Hire Form Submission] -->|Webhook| B(Automation Orchestrator: n8n)
+    A[Onboarding Webhook] --> B{Validate Payload}
+    B -- Missing Data --> C[Slack: Alert HR - Missing Data]
+    B -- Valid Data --> D[Parse Onboarding Data: LangChain / OpenAI GPT-4]
     
-    subgraph n8n_Workflow[n8n Automation Flow]
-        B --> C{Validation Check}
-        C -- Missing Fields --> D[Slack: Alert HR]
-        C -- Valid Data --> E[OpenAI Node: Data Extraction & Normalization]
-        
-        E --> F[Create/Update Record Google Sheets]
-        E --> G[OpenAI Node: Generate Personalized Welcome Email]
-        
-        G --> H[Email Node: Send Welcome Email to New Hire]
-        F --> I[Slack Node: Notify IT with Access Requirements]
-        F --> J[Slack Node: Summarize details for Hiring Manager]
-    end
+    D --> E[Google Sheets: Add to Employee Database]
     
-    D -. Manual Review .-> F
+    E --> F[Gmail: Send Welcome Email]
+    E --> G[Slack: Notify IT Provisioning]
+    E --> H[Slack: Notify Hiring Manager]
 ```
