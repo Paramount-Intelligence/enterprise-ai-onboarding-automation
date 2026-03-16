@@ -1,0 +1,119 @@
+{
+  "name": "Advanced AI Employee Onboarding",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "New Employee Registration",
+        "formFields": {
+          "values": [
+            { "fieldLabel": "Full Name", "requiredField": true },
+            { "fieldLabel": "Email", "requiredField": true },
+            { "fieldLabel": "Job Title" },
+            { "fieldLabel": "Department" },
+            { "fieldLabel": "Manager" },
+            { "fieldLabel": "Location" },
+            { "fieldLabel": "Start Date" }
+          ]
+        }
+      },
+      "name": "Employee Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "operation": "chat",
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Validate and clean this employee data and return structured JSON: {{$json}}"
+          }
+        ]
+      },
+      "name": "Validate Employee Data",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "operation": "chat",
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Create a first-week onboarding plan for this employee: {{$json}}"
+          }
+        ]
+      },
+      "name": "Generate Onboarding Plan",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "PASTE_SHEET_ID_HERE",
+        "range": "Sheet1!A:G"
+      },
+      "name": "Save Employee Record",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [950, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "resource": "page",
+        "title": "Employee Onboarding"
+      },
+      "name": "Create Notion Page",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2,
+      "position": [1200, 300]
+    },
+    {
+      "parameters": {
+        "subject": "Welcome to the Company!",
+        "text": "Welcome {{$json[\"Full Name\"]}}! Your onboarding plan: {{$json}}"
+      },
+      "name": "Send Welcome Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [1450, 300]
+    },
+    {
+      "parameters": {
+        "subject": "New Employee Joined",
+        "text": "A new employee has been registered: {{$json}}"
+      },
+      "name": "Send HR Notification",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [1700, 300]
+    }
+  ],
+  "connections": {
+    "Employee Form": {
+      "main": [[{ "node": "Validate Employee Data", "type": "main", "index": 0 }]]
+    },
+    "Validate Employee Data": {
+      "main": [[{ "node": "Generate Onboarding Plan", "type": "main", "index": 0 }]]
+    },
+    "Generate Onboarding Plan": {
+      "main": [[{ "node": "Save Employee Record", "type": "main", "index": 0 }]]
+    },
+    "Save Employee Record": {
+      "main": [[{ "node": "Create Notion Page", "type": "main", "index": 0 }]]
+    },
+    "Create Notion Page": {
+      "main": [[{ "node": "Send Welcome Email", "type": "main", "index": 0 }]]
+    },
+    "Send Welcome Email": {
+      "main": [[{ "node": "Send HR Notification", "type": "main", "index": 0 }]]
+    }
+  }
+}
