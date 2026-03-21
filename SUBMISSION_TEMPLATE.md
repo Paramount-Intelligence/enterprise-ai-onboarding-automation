@@ -2,8 +2,8 @@
 
 ## Candidate Information
 * **Full Name:** Bazil Bin Aamir
-* **Email:** [Insert Your Email]
-* **LinkedIn or Portfolio:** [Insert Your LinkedIn URL]
+* **Email:** bazilaamir15@gmail.com
+* **LinkedIn or Portfolio:** (https://www.linkedin.com/in/bazil-bin-aamir-105a952a7/)
 * **Submission Date:** March 21, 2026
 
 ## Overview
