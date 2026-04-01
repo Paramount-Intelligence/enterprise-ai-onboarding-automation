@@ -1,0 +1,55 @@
+{
+  "name": "Enterprise AI Onboarding Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.formstack.com/intake"
+      },
+      "name": "Webhook Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "prompt": "Extract onboarding details from: {{$json[\"body\"]}}"
+      },
+      "name": "AI Data Extraction",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "values": {
+          "fields": [
+            { "name": "Name", "value": "={{$json[\"name\"]}}" },
+            { "name": "Status", "value": "Pending" }
+          ]
+        }
+      },
+      "name": "Update HRIS",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 1,
+      "position": [650, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Intake": {
+      "main": [
+        [
+          { "node": "AI Data Extraction", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "AI Data Extraction": {
+      "main": [
+        [
+          { "node": "Update HRIS", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  }
+}
