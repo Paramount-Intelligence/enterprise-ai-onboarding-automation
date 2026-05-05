@@ -1,4 +1,4 @@
-```json
+json
 {
   "nodes": [
     { "parameters": { "path": "new-hire-intake" }, "name": "Webhook Trigger", "type": "n8n-nodes-base.webhook" },
@@ -7,4 +7,4 @@
     { "parameters": { "channel": "hr-alerts", "text": "New hire processed: {{$node[\"AI Extraction\"].json[\"name\"]}}" }, "name": "Slack Notification", "type": "n8n-nodes-base.slack" }
   ]
 }
-```
+
