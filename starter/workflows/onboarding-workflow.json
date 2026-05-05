@@ -1,0 +1,11 @@
+Purpose: A mock n8n scaffold. Note: Since this is a text response, copy this block. In n8n, this would be a large JSON file, but for a "scaffold," you can describe the nodes if you cannot build the full JSON in time.
+
+JSON
+{
+  "nodes": [
+    { "parameters": { "path": "new-hire-intake" }, "name": "Webhook Trigger", "type": "n8n-nodes-base.webhook" },
+    { "parameters": { "model": "gpt-4", "prompt": "={{$node[\"Webhook\"].json[\"body\"]}}" }, "name": "AI Extraction", "type": "n8n-nodes-base.openAi" },
+    { "parameters": { "operation": "append" }, "name": "Airtable Update", "type": "n8n-nodes-base.airtable" },
+    { "parameters": { "channel": "hr-alerts", "text": "New hire processed: {{$node[\"AI Extraction\"].json[\"name\"]}}" }, "name": "Slack Notification", "type": "n8n-nodes-base.slack" }
+  ]
+}
