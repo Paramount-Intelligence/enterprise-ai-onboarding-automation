@@ -1,0 +1,10 @@
+```json
+{
+  "nodes": [
+    { "parameters": { "path": "new-hire-intake" }, "name": "Webhook Trigger", "type": "n8n-nodes-base.webhook" },
+    { "parameters": { "model": "gpt-4", "prompt": "={{$node[\"Webhook\"].json[\"body\"]}}" }, "name": "AI Extraction", "type": "n8n-nodes-base.openAi" },
+    { "parameters": { "operation": "append" }, "name": "Airtable Update", "type": "n8n-nodes-base.airtable" },
+    { "parameters": { "channel": "hr-alerts", "text": "New hire processed: {{$node[\"AI Extraction\"].json[\"name\"]}}" }, "name": "Slack Notification", "type": "n8n-nodes-base.slack" }
+  ]
+}
+```
