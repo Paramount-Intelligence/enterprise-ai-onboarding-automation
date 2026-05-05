@@ -2,7 +2,7 @@
 
 ## Candidate Information
 - **Full Name:** Mohtashim Usmani
-- **Email:** [Your Email Address]
+- **Email:** mohtashimusmani09@gmail.com
 - **Submission Date:** May 6, 2026
 
 ## Overview
